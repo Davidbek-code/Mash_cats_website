@@ -13,7 +13,6 @@
             {{ $product->product_name }}
         </h3>
 
-        {{-- <p style="margin: 0 0 5px 0; font-size: 14px; color: #555;">Категория: {{ $product->category->name }}</p> --}}
 
         @if($product->weight)
             <p style="margin: 0 0 5px 0; font-size: 14px; color:#3C3C3C;">Вес: {{ $product->weight }} г</p>

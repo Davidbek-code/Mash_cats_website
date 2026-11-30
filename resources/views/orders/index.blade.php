@@ -57,25 +57,42 @@
                     </td>
                     <td class="price-cell"><strong>{{ $order->total_price }} руб.</strong></td>
                     <td>
-                        <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="status-form">
-                            @csrf
-                            @method('PATCH')
+                        @php
+                            $transitions = [
+                                'Новый'      => ['Готовится', 'Отменён'],
+                                'Готовится'  => ['В доставке', 'Отменён'],
+                                'В доставке' => ['Выполнен', 'Отменён'],
+                                'Выполнен'   => [],
+                                'Отменён'    => [],
+                            ];
+                            $nextStatuses = $transitions[$order->status] ?? [];
+                        @endphp
 
-                            <select name="status" class="status-select">
-                                @foreach(['Новый', 'Готовится', 'В доставке', 'Выполнен', 'Отменён'] as $statusOption)
-                                    <option value="{{ $statusOption }}" {{ $order->status === $statusOption ? 'selected' : '' }}>
-                                        {{ $statusOption }}
-                                    </option>
-                                @endforeach
-                            </select>
+                        @if(count($nextStatuses) > 0)
+                            <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="status-form">
+                                @csrf
+                                @method('PATCH')
 
-                            <button type="submit" class="status-btn">ОК</button>
-                        </form>
+                                <select name="status" class="status-select">
+                                    <option value="{{ $order->status }}" selected disabled>{{ $order->status }}</option>
+
+                                    @foreach($nextStatuses as $statusOption)
+                                        <option value="{{ $statusOption }}">
+                                            {{ $statusOption }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <button type="submit" class="status-btn">ОК</button>
+                            </form>
+                        @else
+                            <strong>{{ $order->status }}</strong>
+                        @endif
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="empty-message">Заказов пока нет.</td>
+                    <td colspan="6" class="empty-message">Заказов пока нет</td>
                 </tr>
             @endforelse
             </tbody>

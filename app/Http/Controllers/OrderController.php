@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -16,7 +17,7 @@ class OrderController extends Controller
             ->get();
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Корзина пуста.');
+            return redirect()->route('cart.index')->with('error', 'Корзина пуста');
         }
 
         $totalPrice = 0;
@@ -81,7 +82,7 @@ class OrderController extends Controller
 
         Cart::where('user_id', auth()->id())->delete();
 
-        return redirect()->route('catalog.index')->with('success', 'Заказ №' . $order->id . ' успешно оформлен! Ожидайте доставку.');
+        return redirect()->route('catalog.index')->with('success', 'Заказ №' . $order->id . ' успешно оформлен! Ожидайте доставку');
     }
     public function myOrders()
     {
@@ -102,15 +103,38 @@ class OrderController extends Controller
     }
     public function updateStatus(Request $request, Order $order)
     {
-        $request->validate([
-            'status' => 'required|string|in:Новый,Готовится,В доставке,Выполнен,Отменён',
+
+        $allowedTransitions = [
+            'Новый'      => ['Готовится', 'Отменён'],
+            'Готовится'  => ['В доставке', 'Отменён'],
+            'В доставке' => ['Выполнен', 'Отменён'],
+            'Выполнен'   => [],
+            'Отменён'    => [],
+        ];
+
+
+        $availableStatuses = $allowedTransitions[$order->status] ?? [];
+
+
+        if (empty($availableStatuses)) {
+            return back()->with('error', 'Статус заказа №' . $order->id . ' («' . $order->status . '») больше нельзя изменить');
+        }
+
+        $validated = $request->validate([
+            'status' => [
+                'required',
+                'string',
+                Rule::in($availableStatuses),
+            ],
+        ], [
+            'status.in' => 'Нельзя перевести заказ из статуса «' . $order->status . '» в выбранный статус',
         ]);
 
         $order->update([
-            'status' => $request->status,
+            'status' => $validated['status'],
         ]);
 
-        return back()->with('success', 'Статус заказа №' . $order->id . ' обновлён!');
+        return back()->with('success', 'Статус заказа №' . $order->id . ' обновлён на «' . $validated['status'] . '»');
     }
 
 }

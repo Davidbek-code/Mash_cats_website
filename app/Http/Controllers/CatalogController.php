@@ -51,12 +51,18 @@ class CatalogController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
+            'category_id'  => 'required|exists:categories,id',
             'product_name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'weight' => 'nullable|integer|min:1',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'description'  => 'nullable|string',
+            'price'        => 'required|numeric|gt:0',
+            'weight'       => 'nullable|integer|min:1',
+            'image'        => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'price.gt'       => 'Цена должна быть больше 0',
+            'weight.min'     => 'Вес должен быть больше 0',
+            'image.required' => 'Загрузите изображение товара',
+            'image.mimes'    => 'Допустимые форматы изображения: jpg, jpeg, png, webp',
+            'image.image'    => 'Файл должен быть изображением',
         ]);
 
         $imagePath = null;
@@ -86,13 +92,21 @@ class CatalogController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        $imageRule = $product->image_url ? 'nullable' : 'required';
+
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
+            'category_id'  => 'required|exists:categories,id',
             'product_name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'weight' => 'nullable|integer|min:1',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'description'  => 'nullable|string',
+            'price'        => 'required|numeric|gt:0',
+            'weight'       => 'nullable|integer|min:1',
+            'image'        => $imageRule . '|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'price.gt'       => 'Цена должна быть больше 0',
+            'weight.min'     => 'Вес должен быть больше 0',
+            'image.required' => 'Загрузите изображение товара',
+            'image.mimes'    => 'Допустимые форматы изображения: jpg, jpeg, png, webp',
+            'image.image'    => 'Файл должен быть изображением',
         ]);
 
         $imagePath = $product->image_url;
@@ -114,7 +128,7 @@ class CatalogController extends Controller
             'in_stock' => $request->has('in_stock') ? 1 : 0,
         ]);
 
-        return redirect()->route('catalog.index')->with('success', 'Товар успешно обновлён!');
+        return redirect()->route('catalog.index')->with('success', 'Товар успешно обновлён');
     }
 
     public function destroy(Product $product)
@@ -125,6 +139,6 @@ class CatalogController extends Controller
 
         $product->delete();
 
-        return redirect()->route('catalog.index')->with('success', 'Товар удалён!');
+        return redirect()->route('catalog.index')->with('success', 'Товар удалён');
     }
 }

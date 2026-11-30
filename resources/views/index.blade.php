@@ -47,8 +47,6 @@
     <section class="new_products">
         <div class="container">
             <h1 class="new_products_item_title">НОВИНКИ</h1>
-{{--            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">--}}
-{{--            </div>--}}
 
             @if($newProducts->isEmpty())
                 <p>Новинок пока нет.</p>

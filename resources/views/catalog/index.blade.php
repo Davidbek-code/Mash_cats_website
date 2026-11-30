@@ -55,7 +55,6 @@
             <a href="{{ route('catalog.index') }}" class="reset_button" >Сбросить</a>
         </form>
 
-        <!-- Сетка товаров с простыми рамками -->
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
             @forelse($products as $product)
                 @include('partials.product_card', ['product' => $product])
