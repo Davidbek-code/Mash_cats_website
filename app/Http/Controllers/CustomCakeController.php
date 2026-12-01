@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class CustomCakeController extends Controller
 {
-    // Справочник цен на ингредиенты
     private array $biscuits = [
         'Ванильный' => 800,
         'Шоколадный' => 950,
@@ -30,9 +29,8 @@ class CustomCakeController extends Controller
         'Без начинки' => 0,
     ];
 
-    private int $decorPrice = 250; // Доплата за надпись на торте
+    private int $decorPrice = 250;
 
-    // Показ страницы конструктора
     public function create()
     {
         return view('custom_cakes.create', [
@@ -43,7 +41,6 @@ class CustomCakeController extends Controller
         ]);
     }
 
-    // Сохранение кастомного торта и добавление в корзину
     public function store(Request $request)
     {
         $request->validate([
@@ -53,7 +50,6 @@ class CustomCakeController extends Controller
             'decor_text' => 'nullable|string|max:100',
         ]);
 
-        // Считаем итоговую стоимость на сервере
         $totalPrice = $this->biscuits[$request->biscuit_type]
             + $this->creams[$request->cream_type]
             + $this->fillings[$request->filling_type];
@@ -62,7 +58,6 @@ class CustomCakeController extends Controller
             $totalPrice += $this->decorPrice;
         }
 
-        // 1. Создаём запись кастомного торта
         $customCake = CustomCake::create([
             'user_id' => auth()->id(),
             'biscuit_type' => $request->biscuit_type,
@@ -72,7 +67,6 @@ class CustomCakeController extends Controller
             'total_price' => $totalPrice,
         ]);
 
-        // 2. Сразу добавляем его в корзину пользователя
         Cart::create([
             'user_id' => auth()->id(),
             'custom_cake_id' => $customCake->id,

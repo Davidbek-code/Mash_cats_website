@@ -26,14 +26,12 @@ class CartController extends Controller
         return view('cart.index', compact('cartItems', 'totalPrice'));
     }
 
-    // Добавление обычного товара в корзину
     public function addProduct(Product $product)
     {
         if (!$product->in_stock) {
             return back()->with('error', 'Товара нет в наличии.');
         }
 
-        // Проверяем, есть ли уже такой товар в корзине пользователя
         $cartItem = Cart::where('user_id', auth()->id())
             ->where('product_id', $product->id)
             ->first();
@@ -51,10 +49,8 @@ class CartController extends Controller
         return back()->with('success', 'Товар добавлен в корзину!');
     }
 
-    // Изменение количества (+1 или -1)
     public function updateQuantity(Request $request, Cart $cart)
     {
-        // Защита, чтобы нельзя было менять чужую корзину
         if ($cart->user_id !== auth()->id()) {
             abort(403);
         }
@@ -72,7 +68,6 @@ class CartController extends Controller
         return back();
     }
 
-    // Удаление позиции из корзины
     public function destroy(Cart $cart)
     {
         if ($cart->user_id !== auth()->id()) {

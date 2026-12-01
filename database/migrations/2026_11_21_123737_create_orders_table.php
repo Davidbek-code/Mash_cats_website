@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->decimal('total_price', 10, 2);
             $table->string('delivery_address');
-            $table->string('status')->default('Новый');
+            $table->enum('status', ['Новый', 'Готовится', 'В доставке', 'Выполнен', 'Отменён'])->default('Новый');
             $table->dateTime('delivery_time');
             $table->timestamp('created_at')->useCurrent();
         });

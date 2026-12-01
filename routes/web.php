@@ -70,3 +70,5 @@ Route::get('/', function () {
 
     return view('index', compact('newProducts'));
 })->name('home');
+
+Route::get('/', [CatalogController::class, 'index_new'])->name('home');

@@ -20,7 +20,6 @@ class Cart extends Model
         return $this->belongsTo(Product::class);
     }
 
-    // Связь на будущее, когда появится модель CustomCake
     public function customCake()
     {
         return $this->belongsTo(CustomCake::class);

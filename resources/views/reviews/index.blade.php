@@ -10,7 +10,6 @@
 <h1 class="reviews_title">ОТЗЫВЫ</h1>
 <div class="review_container">
     <div class="reviews_bar">
-{{--        <div style="display: flex; gap: 15px; align-items: center;">--}}
             @auth
                 @if(in_array(auth()->user()->role, ['admin', 'manager']))
                     <a href="{{ route('reviews.admin') }}" class="review_to_admin">
@@ -19,7 +18,6 @@
                 @endif
             @endauth
             <a href="{{ route('catalog.index') }}" style="text-decoration: none; color: #333;">← В каталог</a>
-{{--        </div>--}}
     </div>
 
     @if(session('success'))

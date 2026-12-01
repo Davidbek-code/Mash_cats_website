@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    // 1. Публичная страница отзывов (показываем только "Опубликован")
     public function index()
     {
         $reviews = Review::with('user')
@@ -15,7 +14,6 @@ class ReviewController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        // Проверяем, оставлял ли текущий пользователь уже отзыв (кроме отклонённых)
         $hasReviewed = auth()->check()
             ? Review::where('user_id', auth()->id())->where('review_status', '!=', 'Отклонён')->exists()
             : false;
@@ -23,7 +21,6 @@ class ReviewController extends Controller
         return view('reviews.index', compact('reviews', 'hasReviewed'));
     }
 
-    // 2. Сохранение нового отзыва от пользователя
     public function store(Request $request)
     {
         $alreadyExists = Review::where('user_id', auth()->id())
@@ -49,7 +46,6 @@ class ReviewController extends Controller
         return back()->with('success', 'Спасибо! Ваш отзыв отправлен на модерацию.');
     }
 
-    // 3. Страница модерации для админа и менеджера
     public function adminIndex()
     {
         $reviews = Review::with('user')
@@ -59,7 +55,6 @@ class ReviewController extends Controller
         return view('reviews.admin', compact('reviews'));
     }
 
-    // 4. Смена статуса отзыва ("Опубликован" или "Отклонён")
     public function updateStatus(Request $request, Review $review)
     {
         $request->validate([

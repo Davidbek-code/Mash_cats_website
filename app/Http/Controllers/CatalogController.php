@@ -141,4 +141,14 @@ class CatalogController extends Controller
 
         return redirect()->route('catalog.index')->with('success', 'Товар удалён');
     }
+
+    public function index_new()
+    {
+        $newProducts = Product::with('category')
+            ->latest('id')
+            ->take(3)
+            ->get();
+
+        return view('index', compact('newProducts'));
+    }
 }

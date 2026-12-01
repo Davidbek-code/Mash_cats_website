@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->tinyInteger('rating'); // Оценка от 1 до 5
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->tinyInteger('rating');
             $table->text('text');
-            $table->string('review_status')->default('Новый');
+            $table->enum('review_status', ['Новый', 'Опубликован', 'Отклонён'])->default('Новый');
             $table->timestamp('created_at')->useCurrent();
         });
     }

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('custom_cakes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('biscuit_type');
             $table->string('cream_type');
             $table->string('filling_type');
